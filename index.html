@@ -39,7 +39,6 @@ dialog{width:min(440px,calc(100% - 24px));border:1px solid #33465b;border-radius
 
   <div class="toolbar">
     <select class="year" id="year"></select>
-    <button class="btn" id="newYear">＋ Ano</button>
     <button class="btn" id="refresh">↻ Atualizar</button>
     <button class="btn primary" id="add">＋ Lançamento</button>
   </div>
@@ -94,11 +93,13 @@ dialog{width:min(440px,calc(100% - 24px));border:1px solid #33465b;border-radius
 
 <script>
 // ======================================================
-// CONFIGURAÇÃO — coloque aqui a URL do seu Apps Script
+// CONFIGURAÇÃO — coloque a URL do seu Apps Script
 // ======================================================
 const API_URL = 'https://script.google.com/macros/s/AKfycbxOUoapsB4JnSTlRUDm39D_tEh8-z_Tj50sATTlBme5Tv9MmXtq2UDQXg-5zRRB7sY/exec';
 
-// ======================================================
+// Ano padrão desejado
+const DEFAULT_YEAR = 2027;
+
 const MONTHS = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 
 let data = null;
@@ -114,13 +115,11 @@ function setStatus(text, ok = true) {
 
 async function api(action, payload = {}) {
   const body = JSON.stringify({ action, ...payload });
-
   const res = await fetch(API_URL, {
     method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // importante para evitar preflight
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body
   });
-
   const json = await res.json();
   if (json.error) throw new Error(json.error);
   return json;
@@ -129,7 +128,7 @@ async function api(action, payload = {}) {
 async function load(silent = false) {
   try {
     if (!silent) setStatus('Carregando…');
-    const y = Number($('year').value) || new Date().getFullYear();
+    const y = Number($('year').value) || DEFAULT_YEAR;
     data = await api('getDashboard', { year: y });
     render();
     setStatus('Sincronizado');
@@ -141,9 +140,15 @@ async function load(silent = false) {
 }
 
 function render() {
-  const years = [...new Set([...(data.years || []), data.year, new Date().getFullYear()])].sort((a, b) => a - b);
+  const years = [...new Set([...(data.years || []), data.year, DEFAULT_YEAR, new Date().getFullYear()])].sort((a, b) => a - b);
   $('year').innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
-  $('year').value = String(data.year);
+  
+  // Prefere 2027 se existir, senão usa o que o backend retornou
+  if (years.includes(DEFAULT_YEAR)) {
+    $('year').value = String(DEFAULT_YEAR);
+  } else {
+    $('year').value = String(data.year);
+  }
 
   $('months').innerHTML = MONTHS.map((m, i) =>
     `<button class="month ${i === month ? 'active' : ''}" data-month="${i}">${m.slice(0, 3).toUpperCase()}</button>`
@@ -157,6 +162,28 @@ function render() {
   });
 
   renderMonth();
+}
+
+function normalizeKey(s) {
+  return String(s || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function findTotal(totals, ...possible) {
+  if (!totals) return '—';
+  const keys = Object.keys(totals);
+  for (const p of possible) {
+    const found = keys.find(k => normalizeKey(k).includes(normalizeKey(p)));
+    if (found && totals[found] !== '' && totals[found] != null) {
+      return totals[found];
+    }
+  }
+  return '—';
 }
 
 function renderMonth() {
@@ -193,27 +220,31 @@ function renderMonth() {
   });
 
   const t = m.totals || {};
-  const find = (...keys) => {
-    const k = Object.keys(t).find(x => keys.some(q => x.includes(q)));
-    return k ? t[k] : '—';
-  };
 
-  $('debt').textContent = find('divida mensal');
-  $('paid').textContent = find('pago');
-  $('salary').textContent = find('salario mensal');
-  $('result').textContent = find('resultado');
-  $('result').className = String(find('resultado')).includes('-') ? 'red' : 'green';
+  // Busca mais flexível (aceita variações da planilha)
+  $('debt').textContent   = findTotal(t, 'divida mensal', 'divida');
+  $('paid').textContent   = findTotal(t, 'pago');
+  $('salary').textContent = findTotal(t, 'salario mensal', 'salario mesal', 'salario');
+  $('result').textContent = findTotal(t, 'resultado');
 
-  const rows = Object.entries(t).filter(([k]) =>
-    /(divida mensal|pago|faltou pagar|salario mensal|delegada|total|resultado)/.test(k)
-  );
+  const resultVal = findTotal(t, 'resultado');
+  $('result').className = String(resultVal).includes('-') ? 'red' : 'green';
 
-  $('summary').innerHTML = rows.map(([k, v]) =>
-    `<div class="sumrow ${k.includes('resultado') ? 'result' : ''}">
-      <span>${esc(k.replace(/\b\w/g, c => c.toUpperCase()))}</span>
-      <b>${esc(v)}</b>
-    </div>`
-  ).join('');
+  // Resumo completo (mostra tudo que for relevante)
+  const interesting = Object.entries(t).filter(([k]) => {
+    const n = normalizeKey(k);
+    return /divida|pago|faltou|salario|delegada|total|resultado|quinquenio|bonus|ferias|irpf/.test(n);
+  });
+
+  $('summary').innerHTML = interesting.length
+    ? interesting.map(([k, v]) => {
+        const isResult = normalizeKey(k).includes('resultado');
+        return `<div class="sumrow ${isResult ? 'result' : ''}">
+          <span>${esc(k)}</span>
+          <b>${esc(v)}</b>
+        </div>`;
+      }).join('')
+    : '<div class="sumrow"><span>Nenhum total encontrado</span><b>—</b></div>';
 }
 
 function openEdit(it = null) {
@@ -228,18 +259,6 @@ function openEdit(it = null) {
 $('add').onclick = () => openEdit();
 $('refresh').onclick = () => load();
 $('year').onchange = () => load();
-
-$('newYear').onclick = async () => {
-  const y = prompt('Qual ano deseja criar?');
-  if (!y) return;
-  try {
-    await api('createYear', { year: Number(y) });
-    $('year').value = y;
-    await load();
-  } catch (e) {
-    alert(e.message);
-  }
-};
 
 $('editForm').onsubmit = async (e) => {
   e.preventDefault();
@@ -278,7 +297,7 @@ function contrast(hex) {
   return /^#[0-9a-f]{6}$/i.test(hex) ? hex : '#00e676';
 }
 
-// Inicia
+// Inicia já pedindo 2027
 load();
 setInterval(() => load(true), 8000);
 </script>
