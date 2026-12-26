@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080b10">
+<title>Controle Financeiro</title>
+<style>
+:root{color-scheme:dark;--bg:#080b10;--panel:#111923;--panel2:#172230;--line:#263445;--text:#edf3fa;--muted:#91a0b2;--green:#00e676;--red:#ff4d5e;--blue:#3478f6;--cyan:#00d5d8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#142131 0,#080b10 46%);color:var(--text);font:15px Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button,input,select{font:inherit}button{cursor:pointer}.wrap{max-width:980px;margin:auto;padding:18px 14px 44px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 20px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#00d5d8,#2477ed);display:grid;place-items:center;font-size:21px;font-weight:900;color:#061018;box-shadow:0 8px 30px #00d5d833}
+h1{font-size:clamp(19px,4vw,26px);margin:0;letter-spacing:.04em}.sub{color:var(--muted);font-size:11px;letter-spacing:.14em;margin-top:4px}
+.status{font-size:11px;color:var(--green);display:flex;align-items:center;gap:6px;white-space:nowrap}.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.year{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 13px;color:white;min-width:112px}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:11px;padding:10px 13px;font-weight:650}.btn.primary{background:linear-gradient(135deg,#087f75,#1263b9);border:0}.btn:active{transform:scale(.98)}
+.months{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:12px 0 16px}.month{padding:10px 4px;border:1px solid var(--line);border-radius:10px;background:#101823;color:#9eacbc;font-size:12px}.month.active{background:#153e48;border-color:#00d5d8;color:white;box-shadow:inset 0 0 0 1px #00d5d855}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:14px 0}.metric{background:linear-gradient(145deg,#172230,#101720);border:1px solid var(--line);border-radius:14px;padding:13px;min-width:0}.metric small{display:block;color:var(--muted);font-size:10px;letter-spacing:.08em;text-transform:uppercase}.metric strong{display:block;font-size:clamp(16px,3.7vw,22px);margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}.green{color:var(--green)}.red{color:var(--red)}.cyan{color:var(--cyan)}
+.panel{background:#0e151e;border:1px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:0 15px 50px #0005}.panelhead{padding:15px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}.panelhead h2{font-size:16px;margin:0}.hint{font-size:11px;color:var(--muted)}
+.items{padding:8px}.item{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:10px;border-radius:10px;margin:4px 0;background:#151e29;border:1px solid #ffffff08}.item .name{min-width:0;overflow-wrap:anywhere;font-size:13px}.item .value{font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}.actions{display:flex;gap:5px}.iconbtn{width:31px;height:31px;border-radius:8px;border:1px solid #ffffff18;background:#202d3b;color:#dce7f2}.empty{padding:28px 12px;text-align:center;color:var(--muted)}
+.summary{padding:12px 16px 16px;border-top:1px solid var(--line);display:grid;gap:8px}.sumrow{display:flex;justify-content:space-between;gap:10px;color:#b7c4d2;font-size:13px}.sumrow b{color:white;font-variant-numeric:tabular-nums}.result{font-size:16px;padding-top:9px;border-top:1px solid var(--line)}
+.footer{color:#718195;text-align:center;font-size:10px;margin:16px 0}
+dialog{width:min(440px,calc(100% - 24px));border:1px solid #33465b;border-radius:18px;background:#111a25;color:var(--text);padding:0;box-shadow:0 25px 100px #000b}dialog::backdrop{background:#000b;backdrop-filter:blur(5px)}.modal{padding:18px}.modal h3{margin:0 0 15px}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:11px;color:var(--muted)}.field input,.field select{width:100%;background:#080e15;border:1px solid var(--line);border-radius:10px;padding:12px;color:white}.colors{display:flex;gap:10px;flex-wrap:wrap}.colors input{width:38px;height:38px;padding:2px;border-radius:9px}.modalfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+@media(max-width:620px){.wrap{padding:13px 10px 32px}.months{grid-template-columns:repeat(4,1fr)}.cards{grid-template-columns:repeat(2,1fr)}.metric{padding:12px}.item{grid-template-columns:minmax(0,1fr) auto}.actions{grid-column:1/-1;justify-content:flex-end}.item .value{grid-column:2;grid-row:1}.item .name{grid-column:1;grid-row:1}.status{font-size:0}.status .dot{width:9px;height:9px}.toolbar .year{flex:1}.panelhead{padding:13px}.hint{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">R$</div>
+      <div>
+        <h1>CONTROLE FINANCEIRO</h1>
+        <div class="sub">GESTÃO PESSOAL • HISTÓRICO CONTÍNUO</div>
+      </div>
+    </div>
+    <div class="status" id="status"><i class="dot"></i><span>Conectando</span></div>
+  </header>
+
+  <div class="toolbar">
+    <select class="year" id="year"></select>
+    <button class="btn" id="newYear">＋ Ano</button>
+    <button class="btn" id="refresh">↻ Atualizar</button>
+    <button class="btn primary" id="add">＋ Lançamento</button>
+  </div>
+
+  <nav class="months" id="months"></nav>
+
+  <section class="cards">
+    <div class="metric"><small>Dívida mensal</small><strong id="debt">—</strong></div>
+    <div class="metric"><small>Pago</small><strong id="paid" class="green">—</strong></div>
+    <div class="metric"><small>Salário mensal</small><strong id="salary">—</strong></div>
+    <div class="metric"><small>Resultado</small><strong id="result">—</strong></div>
+  </section>
+
+  <section class="panel">
+    <div class="panelhead">
+      <div>
+        <h2 id="monthTitle">Janeiro</h2>
+        <div class="hint">Edite aqui ou diretamente na planilha.</div>
+      </div>
+      <span class="hint" id="count">0 lançamentos</span>
+    </div>
+    <div class="items" id="items"><div class="empty">Carregando dados…</div></div>
+    <div class="summary" id="summary"></div>
+  </section>
+
+  <div class="footer">DADOS NA PLANILHA GOOGLE • SINCRONIZAÇÃO AUTOMÁTICA</div>
+</div>
+
+<dialog id="editor">
+  <form method="dialog" class="modal" id="editForm">
+    <h3 id="formTitle">Novo lançamento</h3>
+    <div class="field">
+      <label>Descrição</label>
+      <input id="label" maxlength="80" required placeholder="Ex.: Aluguel">
+    </div>
+    <div class="field">
+      <label>Valor (R$)</label>
+      <input id="value" type="number" step="0.01" inputmode="decimal" required placeholder="0,00">
+    </div>
+    <div class="field">
+      <label>Cor / classificação</label>
+      <div class="colors">
+        <input type="color" id="color" value="#00e676">
+      </div>
+    </div>
+    <div class="modalfoot">
+      <button class="btn" value="cancel">Cancelar</button>
+      <button class="btn primary" value="default">Salvar</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+// ======================================================
+// CONFIGURAÇÃO — coloque aqui a URL do seu Apps Script
+// ======================================================
+const API_URL = 'https://script.google.com/macros/s/AKfycbzUpNfTQBM9oZZAxyI9RySx8PQqes1rw61Rf-O0xaAi2oCFFNmxJDoZlQirZVJSf9Q/exec';
+
+// ======================================================
+const MONTHS = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+let data = null;
+let month = new Date().getMonth();
+let editing = null;
+
+const $ = id => document.getElementById(id);
+const money = v => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(v) || 0);
+
+function setStatus(text, ok = true) {
+  $('status').innerHTML = `<i class="dot" style="background:${ok ? 'var(--green)' : 'var(--red)'}"></i><span>${text}</span>`;
+}
+
+async function api(action, payload = {}) {
+  const body = JSON.stringify({ action, ...payload });
+
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // importante para evitar preflight
+    body
+  });
+
+  const json = await res.json();
+  if (json.error) throw new Error(json.error);
+  return json;
+}
+
+async function load(silent = false) {
+  try {
+    if (!silent) setStatus('Carregando…');
+    const y = Number($('year').value) || new Date().getFullYear();
+    data = await api('getDashboard', { year: y });
+    render();
+    setStatus('Sincronizado');
+  } catch (e) {
+    console.error(e);
+    setStatus('Falha na conexão', false);
+    if (!silent) alert(e.message || e);
+  }
+}
+
+function render() {
+  const years = [...new Set([...(data.years || []), data.year, new Date().getFullYear()])].sort((a, b) => a - b);
+  $('year').innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
+  $('year').value = String(data.year);
+
+  $('months').innerHTML = MONTHS.map((m, i) =>
+    `<button class="month ${i === month ? 'active' : ''}" data-month="${i}">${m.slice(0, 3).toUpperCase()}</button>`
+  ).join('');
+
+  $('months').querySelectorAll('button').forEach(b => {
+    b.onclick = () => {
+      month = +b.dataset.month;
+      renderMonth();
+    };
+  });
+
+  renderMonth();
+}
+
+function renderMonth() {
+  const m = data.months[month] || { items: [], totals: {} };
+  $('monthTitle').textContent = MONTHS[month];
+  $('count').textContent = `${m.items.length} lançamento(s)`;
+
+  $('items').innerHTML = m.items.length
+    ? m.items.map(it => `
+      <div class="item" style="background:${shade(it.color)}">
+        <div class="name">${esc(it.label)}</div>
+        <div class="value" style="color:${contrast(it.color)}">${money(it.value)}</div>
+        <div class="actions">
+          <button class="iconbtn" title="Editar" data-edit="${it.row}">✎</button>
+          <button class="iconbtn" title="Excluir" data-del="${it.row}">×</button>
+        </div>
+      </div>`).join('')
+    : '<div class="empty">Nenhum lançamento neste mês.</div>';
+
+  $('items').querySelectorAll('[data-edit]').forEach(b => {
+    b.onclick = () => openEdit(m.items.find(x => x.row == b.dataset.edit));
+  });
+
+  $('items').querySelectorAll('[data-del]').forEach(b => {
+    b.onclick = async () => {
+      if (!confirm('Excluir este lançamento?')) return;
+      try {
+        await api('deleteItem', { year: data.year, month, row: +b.dataset.del });
+        await load(true);
+      } catch (e) {
+        alert(e.message);
+      }
+    };
+  });
+
+  const t = m.totals || {};
+  const find = (...keys) => {
+    const k = Object.keys(t).find(x => keys.some(q => x.includes(q)));
+    return k ? t[k] : '—';
+  };
+
+  $('debt').textContent = find('divida mensal');
+  $('paid').textContent = find('pago');
+  $('salary').textContent = find('salario mensal');
+  $('result').textContent = find('resultado');
+  $('result').className = String(find('resultado')).includes('-') ? 'red' : 'green';
+
+  const rows = Object.entries(t).filter(([k]) =>
+    /(divida mensal|pago|faltou pagar|salario mensal|delegada|total|resultado)/.test(k)
+  );
+
+  $('summary').innerHTML = rows.map(([k, v]) =>
+    `<div class="sumrow ${k.includes('resultado') ? 'result' : ''}">
+      <span>${esc(k.replace(/\b\w/g, c => c.toUpperCase()))}</span>
+      <b>${esc(v)}</b>
+    </div>`
+  ).join('');
+}
+
+function openEdit(it = null) {
+  editing = it;
+  $('formTitle').textContent = it ? 'Editar lançamento' : 'Novo lançamento';
+  $('label').value = it?.label || '';
+  $('value').value = it?.value ?? '';
+  $('color').value = it?.color || '#00e676';
+  $('editor').showModal();
+}
+
+$('add').onclick = () => openEdit();
+$('refresh').onclick = () => load();
+$('year').onchange = () => load();
+
+$('newYear').onclick = async () => {
+  const y = prompt('Qual ano deseja criar?');
+  if (!y) return;
+  try {
+    await api('createYear', { year: Number(y) });
+    $('year').value = y;
+    await load();
+  } catch (e) {
+    alert(e.message);
+  }
+};
+
+$('editForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const label = $('label').value.trim();
+  const value = Number($('value').value);
+  const color = $('color').value;
+  if (!label) return;
+
+  try {
+    await api('saveItem', {
+      year: data.year,
+      month,
+      label,
+      value,
+      color,
+      row: editing?.row || null
+    });
+    $('editor').close();
+    await load(true);
+  } catch (err) {
+    alert(err.message || err);
+  }
+};
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])
+  );
+}
+
+function shade(hex) {
+  return /^#[0-9a-f]{6}$/i.test(hex) ? hex + '20' : '#172230';
+}
+
+function contrast(hex) {
+  return /^#[0-9a-f]{6}$/i.test(hex) ? hex : '#00e676';
+}
+
+// Inicia
+load();
+setInterval(() => load(true), 8000);
+</script>
+</body>
+</html>
