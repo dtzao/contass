@@ -15,7 +15,7 @@ h1{font-size:clamp(19px,4vw,26px);margin:0;letter-spacing:.04em}.sub{color:var(-
 .toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.year{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 13px;color:white;min-width:112px}
 .btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:11px;padding:10px 13px;font-weight:650}.btn.primary{background:linear-gradient(135deg,#087f75,#1263b9);border:0}.btn:active{transform:scale(.98)}
 .months{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:12px 0 16px}.month{padding:10px 4px;border:1px solid var(--line);border-radius:10px;background:#101823;color:#9eacbc;font-size:12px}.month.active{background:#153e48;border-color:#00d5d8;color:white;box-shadow:inset 0 0 0 1px #00d5d855}
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:14px 0}.metric{background:linear-gradient(145deg,#172230,#101720);border:1px solid var(--line);border-radius:14px;padding:13px;min-width:0}.metric small{display:block;color:var(--muted);font-size:10px;letter-spacing:.08em;text-transform:uppercase}.metric strong{display:block;font-size:clamp(16px,3.7vw,22px);margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}.green{color:var(--green)}.red{color:var(--red)}.cyan{color:var(--cyan)}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:14px 0}.metric{background:linear-gradient(145deg,#172230,#101720);border:1px solid var(--line);border-radius:14px;padding:13px;min-width:0}.metric small{display:block;color:var(--muted);font-size:10px;letter-spacing:.08em;text-transform:uppercase}.metric strong,.metric .renda-input{display:block;font-size:clamp(16px,3.7vw,22px);margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;width:100%;background:transparent;border:none;color:var(--text);padding:0;outline:none}.metric .renda-input{border-bottom:1px dashed #33465b;padding-bottom:2px}.metric .renda-input:focus{border-bottom-color:var(--cyan)}.green{color:var(--green)}.red{color:var(--red)}.cyan{color:var(--cyan)}
 .panel{background:#0e151e;border:1px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:0 15px 50px #0005}.panelhead{padding:15px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}.panelhead h2{font-size:16px;margin:0}.hint{font-size:11px;color:var(--muted)}
 .items{padding:8px}.item{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:10px;border-radius:10px;margin:4px 0;background:#151e29;border:1px solid #ffffff08}.item .name{min-width:0;overflow-wrap:anywhere;font-size:13px}.item .value{font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}.actions{display:flex;gap:5px}.iconbtn{width:31px;height:31px;border-radius:8px;border:1px solid #ffffff18;background:#202d3b;color:#dce7f2}.empty{padding:28px 12px;text-align:center;color:var(--muted)}
 .summary{padding:12px 16px 16px;border-top:1px solid var(--line);display:grid;gap:8px}.sumrow{display:flex;justify-content:space-between;gap:10px;color:#b7c4d2;font-size:13px}.sumrow b{color:white;font-variant-numeric:tabular-nums}.result{font-size:16px;padding-top:9px;border-top:1px solid var(--line)}
@@ -31,7 +31,7 @@ dialog{width:min(440px,calc(100% - 24px));border:1px solid #33465b;border-radius
       <div class="logo">R$</div>
       <div>
         <h1>CONTROLE FINANCEIRO</h1>
-        <div class="sub">GESTÃO PESSOAL • HISTÓRICO CONTÍNUO</div>
+        <div class="sub">GESTÃO PESSOAL • HÍBRIDO (PLANILHA + PÁGINA)</div>
       </div>
     </div>
     <div class="status" id="status"><i class="dot"></i><span>Conectando</span></div>
@@ -46,17 +46,29 @@ dialog{width:min(440px,calc(100% - 24px));border:1px solid #33465b;border-radius
   <nav class="months" id="months"></nav>
 
   <section class="cards">
-    <div class="metric"><small>Dívida mensal</small><strong id="debt">—</strong></div>
-    <div class="metric"><small>Pago</small><strong id="paid" class="green">—</strong></div>
-    <div class="metric"><small>Salário mensal</small><strong id="salary">—</strong></div>
-    <div class="metric"><small>Resultado</small><strong id="result">—</strong></div>
+    <div class="metric">
+      <small>Dívida mensal</small>
+      <strong id="debt">R$ 0,00</strong>
+    </div>
+    <div class="metric">
+      <small>Pago (verde)</small>
+      <strong id="paid" class="green">R$ 0,00</strong>
+    </div>
+    <div class="metric">
+      <small>Renda Mensal</small>
+      <input type="number" step="0.01" inputmode="decimal" class="renda-input" id="renda" placeholder="0,00" title="Digite sua renda mensal">
+    </div>
+    <div class="metric">
+      <small>Resultado</small>
+      <strong id="result">R$ 0,00</strong>
+    </div>
   </section>
 
   <section class="panel">
     <div class="panelhead">
       <div>
         <h2 id="monthTitle">Janeiro</h2>
-        <div class="hint">Edite aqui ou diretamente na planilha.</div>
+        <div class="hint">Lançamentos vêm da planilha. Os totais de cima são calculados na página.</div>
       </div>
       <span class="hint" id="count">0 lançamentos</span>
     </div>
@@ -64,7 +76,7 @@ dialog{width:min(440px,calc(100% - 24px));border:1px solid #33465b;border-radius
     <div class="summary" id="summary"></div>
   </section>
 
-  <div class="footer">DADOS NA PLANILHA GOOGLE • SINCRONIZAÇÃO AUTOMÁTICA</div>
+  <div class="footer">LANÇAMENTOS = PLANILHA • TOTAIS (DÍVIDA / PAGO / RENDA / RESULTADO) = PÁGINA</div>
 </div>
 
 <dialog id="editor">
@@ -79,9 +91,9 @@ dialog{width:min(440px,calc(100% - 24px));border:1px solid #33465b;border-radius
       <input id="value" type="number" step="0.01" inputmode="decimal" required placeholder="0,00">
     </div>
     <div class="field">
-      <label>Cor / classificação</label>
+      <label>Cor / classificação (verde = Pago)</label>
       <div class="colors">
-        <input type="color" id="color" value="#00e676">
+        <input type="color" id="color" value="#ff4d5e">
       </div>
     </div>
     <div class="modalfoot">
@@ -93,13 +105,11 @@ dialog{width:min(440px,calc(100% - 24px));border:1px solid #33465b;border-radius
 
 <script>
 // ======================================================
-// CONFIGURAÇÃO — coloque a URL do seu Apps Script
+// SUA API
 // ======================================================
 const API_URL = 'https://script.google.com/macros/s/AKfycbxOUoapsB4JnSTlRUDm39D_tEh8-z_Tj50sATTlBme5Tv9MmXtq2UDQXg-5zRRB7sY/exec';
 
-// Ano padrão desejado
 const DEFAULT_YEAR = 2027;
-
 const MONTHS = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 
 let data = null;
@@ -125,6 +135,70 @@ async function api(action, payload = {}) {
   return json;
 }
 
+// ---------- Renda Mensal (localStorage) ----------
+function rendaKey() {
+  const y = data ? data.year : DEFAULT_YEAR;
+  return `renda_${y}_${month}`;
+}
+
+function loadRenda() {
+  const saved = localStorage.getItem(rendaKey());
+  $('renda').value = saved !== null ? saved : '';
+}
+
+function saveRenda() {
+  const val = $('renda').value;
+  localStorage.setItem(rendaKey(), val);
+  calcTotals();
+}
+
+// ---------- Detecta se a cor é verde ----------
+function isGreen(hex) {
+  if (!hex || typeof hex !== 'string') return false;
+  const c = hex.toLowerCase().replace(/\s/g, '');
+  if (c === '#00e676' || c === '#00e676ff' || c.startsWith('#00e676')) return true;
+
+  // Verifica se o canal verde é dominante
+  if (/^#[0-9a-f]{6}$/.test(c)) {
+    const r = parseInt(c.slice(1, 3), 16);
+    const g = parseInt(c.slice(3, 5), 16);
+    const b = parseInt(c.slice(5, 7), 16);
+    return g > 140 && g >= r + 40 && g >= b + 40;
+  }
+  return false;
+}
+
+// ---------- Cálculos independentes da planilha ----------
+function calcTotals() {
+  const m = (data && data.months[month]) ? data.months[month] : { items: [] };
+  const items = m.items || [];
+
+  // Dívida = soma de TODOS os lançamentos da página
+  const debt = items.reduce((s, it) => s + (Number(it.value) || 0), 0);
+
+  // Pago = soma somente dos itens com cor verde
+  const paid = items.reduce((s, it) => s + (isGreen(it.color) ? (Number(it.value) || 0) : 0), 0);
+
+  // Renda digitada pelo usuário
+  const renda = Number($('renda').value) || 0;
+
+  // Resultado = Renda - Dívida + Pago
+  const result = renda - debt + paid;
+
+  $('debt').textContent = money(debt);
+  $('paid').textContent = money(paid);
+  $('result').textContent = money(result);
+  $('result').className = result < 0 ? 'red' : 'green';
+
+  // Resumo inferior (só da página)
+  $('summary').innerHTML = `
+    <div class="sumrow"><span>Dívida mensal (página)</span><b>${money(debt)}</b></div>
+    <div class="sumrow"><span>Pago – itens verdes</span><b class="green">${money(paid)}</b></div>
+    <div class="sumrow"><span>Renda Mensal (digitada)</span><b>${money(renda)}</b></div>
+    <div class="sumrow result"><span>Resultado</span><b class="${result < 0 ? 'red' : 'green'}">${money(result)}</b></div>
+  `;
+}
+
 async function load(silent = false) {
   try {
     if (!silent) setStatus('Carregando…');
@@ -142,8 +216,7 @@ async function load(silent = false) {
 function render() {
   const years = [...new Set([...(data.years || []), data.year, DEFAULT_YEAR, new Date().getFullYear()])].sort((a, b) => a - b);
   $('year').innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
-  
-  // Prefere 2027 se existir, senão usa o que o backend retornou
+
   if (years.includes(DEFAULT_YEAR)) {
     $('year').value = String(DEFAULT_YEAR);
   } else {
@@ -157,33 +230,13 @@ function render() {
   $('months').querySelectorAll('button').forEach(b => {
     b.onclick = () => {
       month = +b.dataset.month;
+      loadRenda();
       renderMonth();
     };
   });
 
+  loadRenda();
   renderMonth();
-}
-
-function normalizeKey(s) {
-  return String(s || '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-function findTotal(totals, ...possible) {
-  if (!totals) return '—';
-  const keys = Object.keys(totals);
-  for (const p of possible) {
-    const found = keys.find(k => normalizeKey(k).includes(normalizeKey(p)));
-    if (found && totals[found] !== '' && totals[found] != null) {
-      return totals[found];
-    }
-  }
-  return '—';
 }
 
 function renderMonth() {
@@ -219,32 +272,7 @@ function renderMonth() {
     };
   });
 
-  const t = m.totals || {};
-
-  // Busca mais flexível (aceita variações da planilha)
-  $('debt').textContent   = findTotal(t, 'divida mensal', 'divida');
-  $('paid').textContent   = findTotal(t, 'pago');
-  $('salary').textContent = findTotal(t, 'salario mensal', 'salario mesal', 'salario');
-  $('result').textContent = findTotal(t, 'resultado');
-
-  const resultVal = findTotal(t, 'resultado');
-  $('result').className = String(resultVal).includes('-') ? 'red' : 'green';
-
-  // Resumo completo (mostra tudo que for relevante)
-  const interesting = Object.entries(t).filter(([k]) => {
-    const n = normalizeKey(k);
-    return /divida|pago|faltou|salario|delegada|total|resultado|quinquenio|bonus|ferias|irpf/.test(n);
-  });
-
-  $('summary').innerHTML = interesting.length
-    ? interesting.map(([k, v]) => {
-        const isResult = normalizeKey(k).includes('resultado');
-        return `<div class="sumrow ${isResult ? 'result' : ''}">
-          <span>${esc(k)}</span>
-          <b>${esc(v)}</b>
-        </div>`;
-      }).join('')
-    : '<div class="sumrow"><span>Nenhum total encontrado</span><b>—</b></div>';
+  calcTotals();
 }
 
 function openEdit(it = null) {
@@ -252,13 +280,20 @@ function openEdit(it = null) {
   $('formTitle').textContent = it ? 'Editar lançamento' : 'Novo lançamento';
   $('label').value = it?.label || '';
   $('value').value = it?.value ?? '';
-  $('color').value = it?.color || '#00e676';
+  // Verde por padrão se quiser marcar como pago, senão vermelho
+  $('color').value = it?.color || '#ff4d5e';
   $('editor').showModal();
 }
 
 $('add').onclick = () => openEdit();
 $('refresh').onclick = () => load();
-$('year').onchange = () => load();
+$('year').onchange = () => {
+  loadRenda();
+  load();
+};
+
+$('renda').addEventListener('input', saveRenda);
+$('renda').addEventListener('change', saveRenda);
 
 $('editForm').onsubmit = async (e) => {
   e.preventDefault();
@@ -294,12 +329,12 @@ function shade(hex) {
 }
 
 function contrast(hex) {
-  return /^#[0-9a-f]{6}$/i.test(hex) ? hex : '#00e676';
+  return /^#[0-9a-f]{6}$/i.test(hex) ? hex : '#edf3fa';
 }
 
-// Inicia já pedindo 2027
+// Inicia
 load();
-setInterval(() => load(true), 8000);
+setInterval(() => load(true), 10000);
 </script>
 </body>
 </html>
